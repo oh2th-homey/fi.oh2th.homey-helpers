@@ -54,7 +54,15 @@ async onUninit() {
 - `checkCapabilities(ctx)`: await in `Device.onInit`. Diffs the driver manifest against the
   device and removes/adds capabilities, so a changed `driver.compose.json` upgrades existing
   devices. Returns `{ added, removed }`.
-- `updateCapabilities(ctx, driverCapabilities, deviceCapabilities, delay = 500)`
+- `updateCapabilities(ctx, driverCapabilities, deviceCapabilities, delay = 500)`: keeps the mirrors of
+  `mirrorStates`.
+- `mirrorStates(ctx, map, delay = 500)`: Homey Insights logs no enum capabilities, so mirror the
+  states worth a history into hidden sub-capabilities of `onoff`. `map` is
+  `{ <enumKey>: [<valueId>, ...] }`; each state gets `onoff.<enumKey>_<valueId>`, for example
+  `onoff.enum_sauna_state_heating`, added at runtime with the value's title from the app manifest.
+  Await in `Device.onInit` after `checkCapabilities`. `setValue` on the enum then keeps its mirrors
+  in step. Mirrors no longer in the map are removed; to stop mirroring, call it with `{}`. Returns
+  `{ added, removed }`.
 - `setValue(ctx, key, value, firstRun = false, delay = 10)`: sets the value if the device has
   the capability. When the value changed and `firstRun` is false, fires the device trigger
   `<key>_changed` (dots as underscores) for `is_*` booleans, if that trigger exists in the app
